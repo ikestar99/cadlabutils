@@ -348,6 +348,7 @@ class RSUNetMulti(nn.Module):
 
         assert depth < len(NFEATURES)
         self.depth = depth
+        self.foreground_only = False
 
         # Input feature embedding without batchnorm
         fs = NFEATURES[0]
