@@ -28,7 +28,7 @@ sns.set_theme(
         "axes.spines.right": False, "axes.spines.top": False,
         # "axes.facecolor": "#EAEAF2", "grid.color": "white",
         # "grid.linewidth": 1,
-        "grid.linewidth": 0, "axes.facecolor": (0, 0, 0, 0)
+        "grid.linewidth": 0, "axes.facecolor": "white"
     })
 _SAVE_KWARGS = {"dpi": 300, "bbox_inches": "tight", "pad_inches": 0}
 
@@ -164,10 +164,11 @@ def scoxplot(
     sns.stripplot(
         data, x=x, y=y, ax=ax, hue=hue, legend=False, clip_on=False, zorder=2,
         alpha=alpha, order=order, hue_order=hue_order, palette=palette)
+    palette = {k: "gray" for k in palette} if palette is not None else None
     sns.boxplot(
         data, x=x, y=y, ax=ax, hue=hue, linewidth=5, showfliers=False,
         fill=False, zorder=1, width=0.5, order=order, hue_order=hue_order,
-        legend=False, palette={k: "gray" for k in palette})
+        legend=False, palette=palette)
     return ax
 
 

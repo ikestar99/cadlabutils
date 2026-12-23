@@ -30,7 +30,7 @@ RESIDUAL = True
 BN = True
 
 # Number of feature maps
-NFEATURES = [16, 16, 64, 128, 80, 96]
+NFEATURES = (16, 16, 64, 128, 80, 96)
 
 # Filter size
 SIZES = [(3, 3, 3), (3, 3, 3), (3, 3, 3), (3, 3, 3), (3, 3, 3), (3, 3, 3)]
@@ -340,39 +340,40 @@ class RSUNetMulti(nn.Module):
             depth: int = 4,
             io_size: tuple = IO_SIZE,
             io_stride: tuple = IO_STRIDE,
-            bn: bool = BN
+            bn: bool = BN,
+            n_features: tuple = NFEATURES
     ):
         super(RSUNetMulti, self).__init__()
         output_spec = (
             OrderedDict(label=4) if output_spec is None else output_spec)
 
-        assert depth < len(NFEATURES)
+        assert depth < len(n_features)
         self.depth = depth
         self.foreground_only = False
 
         # Input feature embedding without batchnorm
-        fs = NFEATURES[0]
+        fs = n_features[0]
         self.inputconv = _AConv(d_in, fs, io_size, st=io_stride)
         d_in = fs
 
         # modules in up/down paths added with setattr, obscured by U3D methods
         # Contracting pathway
         for d in range(depth):
-            fs = NFEATURES[d]
+            fs = n_features[d]
             ks = SIZES[d]
             self.add_conv_mod(d, d_in, fs, ks, bn)
             self.add_max_pool(d+1)
             d_in = fs
 
         # Bridge
-        fs = NFEATURES[depth]
+        fs = n_features[depth]
         ks = SIZES[depth]
         self.add_conv_mod(depth, d_in, fs, ks, bn)
         d_in = fs
 
         # Expanding pathway
         for d in reversed(range(depth)):
-            fs = NFEATURES[d]
+            fs = n_features[d]
             ks = SIZES[d]
             self.add_deconv_mod(d, d_in, fs, bn, ks)
             d_in = fs
